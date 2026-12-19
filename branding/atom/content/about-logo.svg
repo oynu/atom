@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <radialGradient id="atomNuc" cx="38%" cy="34%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="48%" stop-color="#D7D9DE"/>
+      <stop offset="100%" stop-color="#6E727C"/>
+    </radialGradient>
+    <linearGradient id="atomOrbit" x1="20%" y1="80%" x2="85%" y2="15%">
+      <stop offset="0%" stop-color="#999CA4" stop-opacity="0.55"/>
+      <stop offset="65%" stop-color="#E4E6EB" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="#08090C"/>
+  <rect x="6" y="6" width="244" height="244" rx="50" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2"/>
+  <g transform="rotate(-34 128 128)">
+    <ellipse cx="128" cy="128" rx="88" ry="31" stroke="url(#atomOrbit)" stroke-width="7.5" stroke-linecap="round"/>
+    <circle cx="210" cy="117" r="7.5" fill="#FFFFFF"/>
+  </g>
+  <circle cx="128" cy="128" r="24" fill="url(#atomNuc)"/>
+</svg>

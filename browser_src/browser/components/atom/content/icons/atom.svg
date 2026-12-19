@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="context-stroke" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(-34 12 12)">
+    <ellipse cx="12" cy="12" rx="9.5" ry="3.6"/>
+    <circle cx="20.8" cy="10.7" r="1.4" fill="context-fill" stroke="none"/>
+  </g>
+  <circle cx="12" cy="12" r="3.1" fill="context-fill" stroke="none"/>
+</svg>

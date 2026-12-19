@@ -1,0 +1,747 @@
+/* ==========================================================================
+   ATOM Browser — Cosmic Minimalism Liquid Glass Chrome (Horizontal + Vertical)
+   ========================================================================== */
+
+@font-face {
+  font-family: "ATOM Inter";
+  src: url("chrome://browser/content/atom/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --atom-font-sans: "ATOM Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --atom-obsidian: #08090C;
+  --atom-graphite: #141518;
+  --atom-elevated: #1C1D21;
+  --atom-text: #F5F5F7;
+  --atom-text-muted: #999CA4;
+  --atom-silver: #D7D9DE;
+  --atom-glass-alpha: 0.78;
+
+  --atom-glass-bg: color-mix(in srgb, #141518 calc(var(--atom-glass-alpha) * 100%), transparent);
+  --atom-glass-elevated: rgba(24, 25, 30, 0.92);
+  --atom-glass-hover: rgba(255, 255, 255, 0.065);
+  --atom-glass-active: rgba(255, 255, 255, 0.115);
+  --atom-border: rgba(255, 255, 255, 0.10);
+  --atom-border-strong: rgba(255, 255, 255, 0.22);
+  --atom-user-accent: #D7D9DE;
+  --atom-user-accent-ink: #08090C;
+  --atom-accent: var(--atom-user-accent);
+  --atom-accent-ink: var(--atom-user-accent-ink);
+  --atom-shadow: 0 18px 46px rgba(0, 0, 0, 0.56);
+  --atom-radius: 12px;
+  --atom-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --toolbar-bgcolor: var(--atom-obsidian);
+  --toolbar-background-color: var(--atom-obsidian);
+  --toolbox-background-color: var(--atom-obsidian);
+  --lwt-accent-color: var(--atom-obsidian);
+  --tabpanel-background-color: var(--atom-obsidian);
+  --tab-selected-bgcolor: var(--atom-elevated);
+  --urlbar-box-bgcolor: var(--atom-glass-bg);
+  --urlbar-box-background-color: var(--atom-glass-bg);
+  --urlbar-background-background-color: var(--atom-glass-bg);
+  --urlbar-background-background-color-focused: var(--atom-glass-elevated);
+  --toolbar-field-background-color: var(--atom-glass-bg);
+  --toolbar-field-border-color: var(--atom-border);
+  --toolbar-field-border-color-focus: var(--atom-border-strong);
+  --toolbar-field-focus-background-color: var(--atom-glass-elevated);
+  --toolbar-field-focus-border-color: var(--atom-border-strong);
+  --toolbar-field-color: var(--atom-text);
+  --toolbar-field-text-color: var(--atom-text);
+  --focus-outline-color: var(--atom-border-strong);
+  --color-accent-primary: var(--atom-accent);
+  --toolbarbutton-icon-fill: var(--atom-silver);
+  --arrowpanel-background: var(--atom-glass-elevated);
+  --arrowpanel-border-color: var(--atom-border-strong);
+  --arrowpanel-color: var(--atom-text);
+}
+
+:root[data-atom-mono="true"] {
+  --atom-obsidian: #050507;
+  --atom-graphite: #0D0E11;
+  --atom-elevated: #15161A;
+  --atom-glass-elevated: rgba(13, 14, 17, 0.96);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-atom-theme="system"] {
+    --atom-obsidian: #F2F3F6;
+    --atom-graphite: #E7E9EE;
+    --atom-elevated: #FFFFFF;
+    --atom-text: #141518;
+    --atom-text-muted: #5C6069;
+    --atom-silver: #27292E;
+    --atom-glass-bg: rgba(255, 255, 255, 0.80);
+    --atom-glass-elevated: rgba(255, 255, 255, 0.96);
+    --atom-glass-hover: rgba(20, 21, 24, 0.055);
+    --atom-glass-active: rgba(255, 255, 255, 0.95);
+    --atom-border: rgba(20, 21, 24, 0.10);
+    --atom-border-strong: rgba(20, 21, 24, 0.22);
+    --atom-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    --focus-outline-color: rgba(20, 21, 24, 0.30);
+  }
+}
+
+:root[data-atom-theme="light"] {
+  --atom-obsidian: #F2F3F6;
+  --atom-graphite: #E7E9EE;
+  --atom-elevated: #FFFFFF;
+  --atom-text: #141518;
+  --atom-text-muted: #5C6069;
+  --atom-silver: #27292E;
+  --atom-glass-bg: rgba(255, 255, 255, 0.80);
+  --atom-glass-elevated: rgba(255, 255, 255, 0.96);
+  --atom-glass-hover: rgba(20, 21, 24, 0.055);
+  --atom-glass-active: rgba(255, 255, 255, 0.95);
+  --atom-border: rgba(20, 21, 24, 0.10);
+  --atom-border-strong: rgba(20, 21, 24, 0.22);
+  --atom-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  --focus-outline-color: rgba(20, 21, 24, 0.30);
+}
+
+:root[data-atom-reduced-motion="true"] * {
+  transition-duration: 0ms !important;
+  animation-duration: 0ms !important;
+}
+
+#navigator-toolbox {
+  background-color: var(--atom-obsidian) !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--atom-border);
+  padding: 2px 10px 4px 10px;
+}
+
+#TabsToolbar,
+#PersonalToolbar {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Strip leftover Firefox clutter from chrome and address bar */
+#firefox-view-button,
+#save-to-pocket-button,
+#fxa-toolbar-menu-button,
+#ipprotection-button,
+#unified-extensions-button,
+#sidebar-button,
+#alltabs-button,
+#drag-to-pin-promo-card,
+#urlbar-searchmode-switcher,
+#urlbar .searchmode-switcher {
+  display: none !important;
+}
+
+/* Configurable toolbar button visibility */
+:root[data-atom-hide-vpn="true"] #atom-vpn-button,
+:root[data-atom-hide-shield="true"] #atom-shield-button,
+:root[data-atom-hide-downloads="true"] #downloads-button,
+:root[data-atom-hide-layout="true"] #atom-layout-button,
+:root[data-atom-hide-extensions="true"] #atom-extensions-button,
+:root[data-atom-hide-settings="true"] #atom-settings-button,
+:root[data-atom-hide-home="true"] #home-button {
+  display: none !important;
+}
+
+/* Brand Mark at Far Left of Tab Strip */
+#atom-brand-mark {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: auto 4px auto 2px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--atom-silver);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms var(--atom-ease), color 140ms var(--atom-ease);
+}
+
+#atom-brand-mark:hover {
+  background: var(--atom-glass-hover);
+  color: var(--atom-text);
+}
+
+/* Slim Liquid Glass Tab Strip */
+#TabsToolbar {
+  min-height: 36px;
+  padding-inline: 2px;
+}
+
+:root[data-atom-density="compact"] #TabsToolbar {
+  min-height: 30px;
+}
+
+:root[data-atom-density="spacious"] #TabsToolbar {
+  min-height: 40px;
+}
+
+:root[data-atom-compact-tabs="true"] .tabbrowser-tab {
+  min-height: 26px !important;
+}
+
+.tabbrowser-tab {
+  margin-inline: 2px;
+}
+
+.tabbrowser-tab .tab-background {
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  margin-block: 3px;
+  transition: background-color 140ms var(--atom-ease), border-color 140ms var(--atom-ease);
+}
+
+.tabbrowser-tab:hover:not([selected]) .tab-background {
+  background: var(--atom-glass-hover);
+  border-color: var(--atom-border);
+}
+
+.tabbrowser-tab[selected] .tab-background {
+  background: var(--atom-elevated) !important;
+  border-color: var(--atom-border-strong) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+.tabbrowser-tab[pending] .tab-label {
+  opacity: 0.48;
+  font-style: italic;
+}
+
+.tab-label {
+  font-family: var(--atom-font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--atom-text);
+}
+
+.tab-close-button {
+  border-radius: 6px;
+  width: 18px;
+  height: 18px;
+  padding: 3px;
+  opacity: 0.72;
+}
+
+.tab-close-button:hover {
+  opacity: 1;
+  background-color: var(--atom-glass-hover);
+}
+
+/* Slim Minimal Navigation Bar */
+#nav-bar {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  min-height: 40px;
+  padding-block: 2px;
+  gap: 2px;
+}
+
+:root[data-atom-density="compact"] #nav-bar {
+  min-height: 34px;
+}
+
+:root[data-atom-density="spacious"] #nav-bar {
+  min-height: 46px;
+}
+
+toolbarbutton.toolbarbutton-1 {
+  border-radius: 9px;
+  color: var(--atom-silver);
+  transition: background-color 140ms var(--atom-ease), color 140ms var(--atom-ease);
+}
+
+toolbarbutton.toolbarbutton-1:hover > .toolbarbutton-icon,
+toolbarbutton.toolbarbutton-1:hover > .toolbarbutton-badge-stack {
+  background-color: var(--atom-glass-hover);
+  border-radius: 9px;
+}
+
+/* Pill-Shaped Liquid Glass Address Bar */
+#urlbar-container {
+  padding-block: 2px;
+  max-width: 780px;
+}
+
+#urlbar {
+  --urlbar-height: 34px;
+  --urlbar-min-height: 34px;
+  font-family: var(--atom-font-sans);
+}
+
+:root[data-atom-density="compact"] #urlbar {
+  --urlbar-height: 30px;
+  --urlbar-min-height: 30px;
+}
+
+:root[data-atom-density="spacious"] #urlbar {
+  --urlbar-height: 38px;
+  --urlbar-min-height: 38px;
+}
+
+#urlbar-background {
+  background: var(--atom-glass-bg) !important;
+  border: 1px solid var(--atom-border) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 140ms var(--atom-ease), background-color 140ms var(--atom-ease);
+}
+
+#urlbar:is([focused], [open]) > .urlbar-background,
+#urlbar:is([focused], [open]) > #urlbar-background {
+  background: var(--atom-glass-elevated) !important;
+  border-color: var(--atom-border-strong) !important;
+  border-radius: 16px !important;
+  outline: none !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36) !important;
+}
+
+#urlbar-input {
+  font-family: var(--atom-font-sans);
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--atom-text);
+}
+
+.urlbarView {
+  background: var(--atom-glass-elevated) !important;
+  border-top: 1px solid var(--atom-border) !important;
+  border-radius: 0 0 16px 16px !important;
+}
+
+/* ==========================================================================
+   ATOM Native Toolbar Widgets
+   ========================================================================== */
+
+#atom-shield-button {
+  list-style-image: url("chrome://browser/content/atom/icons/shield.svg");
+  -moz-context-properties: fill, stroke;
+  fill: currentColor;
+  stroke: currentColor;
+  margin-inline: 2px;
+}
+
+#atom-shield-button > .toolbarbutton-badge-stack {
+  border-radius: 10px;
+  border: 1px solid var(--atom-border);
+  background: var(--atom-glass-bg);
+  padding: 5px 8px;
+}
+
+#atom-shield-button:hover > .toolbarbutton-badge-stack,
+#atom-shield-button[open="true"] > .toolbarbutton-badge-stack {
+  background: var(--atom-glass-active);
+  border-color: var(--atom-border-strong);
+}
+
+#atom-shield-button[data-atom-paused="true"] {
+  opacity: 0.48;
+}
+
+#atom-shield-button .toolbarbutton-badge {
+  background-color: var(--atom-accent);
+  color: var(--atom-accent-ink);
+  font-family: var(--atom-font-sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 1px 4px;
+  min-width: 14px;
+}
+
+/* Pill-Shaped VPN Status Button ("VPN off" / "VPN on") */
+#atom-vpn-button {
+  list-style-image: url("chrome://browser/content/atom/icons/vpn.svg");
+  -moz-context-properties: fill, stroke;
+  fill: currentColor;
+  stroke: currentColor;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px !important;
+  margin-inline: 4px;
+  border-radius: 999px !important;
+  background: var(--atom-glass-bg) !important;
+  border: 1px solid var(--atom-border) !important;
+  color: var(--atom-silver);
+}
+
+#atom-vpn-button:hover {
+  background: var(--atom-glass-active) !important;
+  border-color: var(--atom-border-strong) !important;
+  color: var(--atom-text);
+}
+
+#atom-vpn-button:hover > .toolbarbutton-icon {
+  background-color: transparent !important;
+}
+
+#atom-vpn-button > .toolbarbutton-text {
+  display: -moz-box !important;
+  display: flex !important;
+  font-family: var(--atom-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: inherit;
+  margin-inline-start: 2px;
+}
+
+#atom-vpn-button[data-atom-vpn="connected"] {
+  background: rgba(52, 211, 153, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.45) !important;
+  color: #6EE7B7 !important;
+}
+
+#atom-vpn-button[data-atom-vpn="killswitch_blocked"],
+#atom-vpn-button[data-atom-vpn="error"] {
+  border-color: rgba(248, 113, 113, 0.45) !important;
+  color: #FCA5A5 !important;
+}
+
+#atom-layout-button {
+  list-style-image: url("chrome://browser/content/atom/icons/layout.svg");
+  -moz-context-properties: fill, stroke;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+#atom-extensions-button {
+  list-style-image: url("chrome://browser/content/atom/icons/extensions.svg");
+  -moz-context-properties: fill, stroke;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+#atom-settings-button {
+  list-style-image: url("chrome://browser/content/atom/icons/atom.svg");
+  -moz-context-properties: fill, stroke;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+/* ==========================================================================
+   Liquid Glass Popovers (ATOM Shield, ATOM VPN, AppMenu, Downloads, Menus)
+   ========================================================================== */
+
+#atom-shield-panel,
+#atom-vpn-panel,
+#appMenu-popup,
+#downloadsPanel {
+  --panel-background: var(--atom-glass-elevated);
+  --panel-border-color: var(--atom-border-strong);
+  --panel-border-radius: 16px;
+  --panel-color: var(--atom-text);
+  font-family: var(--atom-font-sans);
+}
+
+#atom-shield-panel::part(content),
+#atom-vpn-panel::part(content) {
+  background: var(--atom-glass-elevated);
+  border: 1px solid var(--atom-border-strong);
+  border-radius: 16px;
+  box-shadow: var(--atom-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(24px);
+  padding: 0;
+}
+
+:root[data-atom-reduced-effects="true"] #atom-shield-panel::part(content),
+:root[data-atom-reduced-effects="true"] #atom-vpn-panel::part(content) {
+  backdrop-filter: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.atom-shield-popover {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  min-width: 292px;
+  max-width: 320px;
+  color: var(--atom-text);
+  font-family: var(--atom-font-sans);
+}
+
+.atom-pop-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.atom-pop-hero-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--atom-glass-hover);
+  border: 1px solid var(--atom-border);
+  color: var(--atom-text);
+  flex-shrink: 0;
+}
+
+.atom-pop-title-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.atom-pop-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--atom-text);
+}
+
+.atom-pop-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--atom-text-muted);
+}
+
+.atom-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.atom-status-dot.active {
+  background: #D7D9DE;
+  box-shadow: 0 0 6px rgba(215, 217, 222, 0.55);
+}
+
+.atom-status-dot.paused {
+  background: #71717A;
+}
+
+.atom-pop-divider {
+  height: 1px;
+  background: var(--atom-border);
+  width: 100%;
+}
+
+.atom-pop-site-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--atom-glass-hover);
+  border: 1px solid var(--atom-border);
+}
+
+.atom-pop-site-host {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--atom-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.atom-pop-mini-btn {
+  appearance: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--atom-border);
+  background: transparent;
+  color: var(--atom-text-muted);
+  font-family: var(--atom-font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.atom-pop-mini-btn.atom-pop-mini-on {
+  background: var(--atom-accent);
+  color: var(--atom-accent-ink);
+  border-color: transparent;
+}
+
+.atom-pop-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.atom-pop-stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.atom-pop-stat-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--atom-text-muted);
+}
+
+.atom-pop-stat-left svg {
+  color: var(--atom-silver);
+  opacity: 0.78;
+}
+
+.atom-pop-stat-val {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--atom-text);
+}
+
+.atom-pop-alert {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #FCA5A5;
+  font-size: 12px;
+}
+
+.atom-pop-level-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--atom-text-muted);
+}
+
+.atom-pop-select,
+.atom-pop-select-full {
+  background: var(--atom-glass-hover);
+  color: var(--atom-text);
+  border: 1px solid var(--atom-border);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-family: var(--atom-font-sans);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.atom-pop-select-full {
+  width: 100%;
+  padding: 8px 10px;
+}
+
+.atom-pop-note {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--atom-text-muted);
+}
+
+.atom-pop-pill-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--atom-border-strong);
+  background: var(--atom-glass-hover);
+  color: var(--atom-text);
+  font-family: var(--atom-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms var(--atom-ease), border-color 140ms var(--atom-ease);
+}
+
+.atom-pop-pill-btn:hover {
+  background: var(--atom-glass-active);
+  border-color: var(--atom-silver);
+}
+
+.atom-pop-pill-accent {
+  background: var(--atom-accent);
+  color: var(--atom-accent-ink);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.atom-pop-pill-accent:hover {
+  opacity: 0.92;
+  background: var(--atom-accent);
+}
+
+.atom-pop-footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 4px;
+}
+
+.atom-pop-text-link {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--atom-text-muted);
+  font-family: var(--atom-font-sans);
+  font-size: 11.5px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.atom-pop-text-link:hover {
+  color: var(--atom-text);
+}
+
+/* ==========================================================================
+   Clean Vertical Tabs Sidebar
+   ========================================================================== */
+
+:root[data-atom-layout="horizontal"] #sidebar-container {
+  display: none !important;
+}
+
+:root[data-atom-layout="vertical"] #sidebar-container {
+  display: flex !important;
+  visibility: visible !important;
+  width: var(--atom-sidebar-width, 240px);
+  min-width: 180px;
+  max-width: 360px;
+  background: var(--atom-graphite);
+  border-right: 1px solid var(--atom-border);
+  margin: 4px 0 6px 6px;
+  border-radius: 13px;
+  box-shadow: var(--atom-shadow);
+  transition: width 150ms var(--atom-ease);
+}
+
+:root[data-atom-layout="vertical"] #sidebar-container > sidebar-main {
+  background: transparent !important;
+  width: 100%;
+}
+
+:root[data-atom-layout="vertical"] #navigator-toolbox {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+:root[data-atom-layout="vertical"] #appcontent {
+  margin: 4px 6px 6px 6px;
+  border-radius: 13px;
+  overflow: hidden;
+  border: 1px solid var(--atom-border);
+}
+
+:root[privatebrowsingmode="temporary"] #urlbar-background {
+  border-style: dashed !important;
+}

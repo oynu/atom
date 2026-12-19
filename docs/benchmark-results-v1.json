@@ -1,0 +1,70 @@
+{
+  "system": {
+    "build": "26300",
+    "cores": 16,
+    "ram_gb": 31.4,
+    "os": "Microsoft Windows 11 Pro",
+    "logical": 16,
+    "cpu": "Intel(R) Core(TM) Ultra 7 255H"
+  },
+  "binary": "dist/ATOM/atom.exe",
+  "measurements": {
+    "cold_startup_ms": 814.8,
+    "idle_about_home": {
+      "process_count": 7,
+      "ws_mb": 675.04,
+      "private_mb": 653.88,
+      "cpu_pct": 0.1
+    },
+    "warm_startup_ms": 1612.2,
+    "tabs_5": {
+      "process_count": 14,
+      "ws_mb": 1581.71,
+      "private_mb": 1327.41,
+      "cpu_pct": 4.89
+    },
+    "tabs_10_pre_suspend": {
+      "process_count": 25,
+      "ws_mb": 3485.19,
+      "private_mb": 2848.18,
+      "cpu_pct": 15.83
+    },
+    "tabs_10_post_suspend": {
+      "process_count": 10,
+      "ws_mb": 1184.48,
+      "private_mb": 1054.11,
+      "cpu_pct": 0.1
+    },
+    "tabs_20": {
+      "process_count": 19,
+      "ws_mb": 2068.05,
+      "private_mb": 1793.49,
+      "cpu_pct": 0.35
+    },
+    "shield_20_tabs": {
+      "extensions_installed": 0,
+      "ads_blocked": 190786,
+      "trackers_blocked": 78,
+      "third_party_blocked": 0,
+      "malware_blocked": 0,
+      "cookies_restricted": 0,
+      "params_stripped": 1,
+      "tabs_suspended": 10
+    },
+    "baseline_unshielded": {
+      "startup_ms": 732.3,
+      "idle": {
+        "process_count": 10,
+        "ws_mb": 791.8,
+        "private_mb": 725.58,
+        "cpu_pct": 0.19
+      },
+      "tabs_10": {
+        "process_count": 28,
+        "ws_mb": 3164.63,
+        "private_mb": 2393.46,
+        "cpu_pct": 4.74
+      }
+    }
+  }
+}

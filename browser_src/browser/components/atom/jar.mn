@@ -1,0 +1,28 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+browser.jar:
+  content/browser/atom/atom-ui.css                    (content/atom-ui.css)
+  content/browser/atom/atom-shared.js                 (content/atom-shared.js)
+  content/browser/atom/start.xhtml                    (content/start.xhtml)
+  content/browser/atom/start.js                       (content/start.js)
+  content/browser/atom/privacy.xhtml                  (content/privacy.xhtml)
+  content/browser/atom/privacy.js                     (content/privacy.js)
+  content/browser/atom/settings.xhtml                 (content/settings.xhtml)
+  content/browser/atom/settings.js                    (content/settings.js)
+  content/browser/atom/extensions.xhtml               (content/extensions.xhtml)
+  content/browser/atom/extensions.js                  (content/extensions.js)
+  content/browser/atom/downloads.xhtml                (content/downloads.xhtml)
+  content/browser/atom/downloads.js                   (content/downloads.js)
+  content/browser/atom/fonts/InterVariable.woff2      (content/fonts/InterVariable.woff2)
+  content/browser/atom/wallpapers/nebula-obsidian.webp (content/wallpapers/nebula-obsidian.webp)
+  content/browser/atom/wallpapers/cosmic-dust.webp    (content/wallpapers/cosmic-dust.webp)
+  content/browser/atom/wallpapers/galactic-halo.webp  (content/wallpapers/galactic-halo.webp)
+  content/browser/atom/icons/shield.svg               (content/icons/shield.svg)
+  content/browser/atom/icons/layout.svg               (content/icons/layout.svg)
+  content/browser/atom/icons/atom.svg                 (content/icons/atom.svg)
+  content/browser/atom/icons/vpn.svg                  (content/icons/vpn.svg)
+  content/browser/atom/icons/extensions.svg           (content/icons/extensions.svg)
+  content/browser/atom/rules/atom-rules.json          (content/rules/atom-rules.json)
+  content/browser/atom/rules/atom-cosmetic.css        (content/rules/atom-cosmetic.css)

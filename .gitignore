@@ -1,0 +1,11 @@
+/dist/
+/build/
+*.tar.xz
+*.exe
+*.zip
+*.log
+*.lnk
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store

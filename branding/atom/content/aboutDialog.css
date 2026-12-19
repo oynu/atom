@@ -1,0 +1,23 @@
+/* ATOM About Dialog — Cosmic Minimalism Liquid Glass */
+@media not ((prefers-contrast) and (prefers-color-scheme: light)) {
+  #aboutDialogContainer {
+    background-color: #08090C;
+    color: #F5F5F7;
+    color-scheme: dark;
+  }
+
+  #bottomBox {
+    background-color: #141518;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+  }
+}
+
+#rightBox {
+  background-size: auto 44px;
+  margin-inline: 30px;
+  padding-top: 64px;
+}
+
+#bottomBox {
+  padding: 15px 10px;
+}

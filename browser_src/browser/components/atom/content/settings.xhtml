@@ -1,0 +1,767 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src chrome:; style-src chrome: 'unsafe-inline'; img-src chrome: data:; font-src chrome:; object-src 'none';" />
+  <meta name="color-scheme" content="dark light" />
+  <title>ATOM Settings</title>
+  <link rel="icon" type="image/png" href="chrome://branding/content/icon32.png" />
+  <link rel="stylesheet" href="chrome://browser/content/atom/atom-ui.css" />
+  <style>
+    .settings-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 28px 64px;
+    }
+
+    .settings-layout {
+      display: grid;
+      grid-template-columns: 224px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .settings-nav {
+      position: sticky;
+      top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      backdrop-filter: blur(20px);
+      box-shadow: var(--inset);
+    }
+
+    .cat-btn {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .cat-btn:hover {
+      background: var(--glass-hover);
+      color: var(--text);
+    }
+
+    .cat-btn.active {
+      background: var(--glass-active);
+      border-color: var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .settings-content {
+      min-width: 0;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .cat-panel {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .cat-panel.active {
+      display: flex;
+    }
+
+    .panel-header {
+      margin-bottom: 2px;
+    }
+
+    .panel-title {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .swatch.active {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .check-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass-hover);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--glass-hover);
+      margin-bottom: 10px;
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .info-table th,
+    .info-table td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .info-table th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .info-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    @media (max-width: 780px) {
+      .settings-layout {
+        grid-template-columns: 1fr;
+      }
+      .settings-nav {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .cat-btn {
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="settings-shell">
+    <header class="topbar">
+      <a class="brand" href="about:home">
+        <svg width="24" height="24" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g transform="rotate(-34 128 128)">
+            <ellipse cx="128" cy="128" rx="90" ry="32" stroke="currentColor" stroke-width="10"/>
+            <circle cx="212" cy="117" r="9" fill="currentColor"/>
+          </g>
+          <circle cx="128" cy="128" r="24" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">ATOM</span>
+      </a>
+      <nav class="nav-pills" aria-label="ATOM Pages">
+        <a class="nav-pill" href="about:home">Start</a>
+        <a class="nav-pill" href="about:atom-privacy">Privacy</a>
+        <a class="nav-pill active" href="about:atom-settings">Settings</a>
+        <a class="nav-pill" href="about:atom-extensions">Extensions</a>
+        <a class="nav-pill" href="about:atom-downloads">Downloads</a>
+      </nav>
+    </header>
+
+    <div class="settings-layout">
+      <nav class="settings-nav" id="settings-nav" aria-label="Settings categories">
+        <button type="button" class="cat-btn active" data-cat="general">General</button>
+        <button type="button" class="cat-btn" data-cat="privacy">Privacy &amp; Security</button>
+        <button type="button" class="cat-btn" data-cat="vpn">VPN</button>
+        <button type="button" class="cat-btn" data-cat="appearance">Appearance</button>
+        <button type="button" class="cat-btn" data-cat="tabs">Tabs &amp; Layout</button>
+        <button type="button" class="cat-btn" data-cat="search">Search</button>
+        <button type="button" class="cat-btn" data-cat="downloads">Downloads</button>
+        <button type="button" class="cat-btn" data-cat="extensions">Extensions</button>
+        <button type="button" class="cat-btn" data-cat="advanced">Advanced</button>
+        <button type="button" class="cat-btn" data-cat="about">About ATOM</button>
+      </nav>
+
+      <main class="settings-content">
+        <!-- 1. General -->
+        <section class="cat-panel active" id="cat-general">
+          <div class="panel-header">
+            <h1 class="panel-title">General</h1>
+            <p class="panel-sub">Startup behavior, default browser integration, and data import.</p>
+          </div>
+          <div class="glass-card">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Restore previous session</span>
+                <span class="setting-desc">Reopens your tabs lazily on demand when ATOM restarts.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-restore" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Homepage</span>
+                <span class="setting-desc">Default page opened for new windows and the Home button.</span>
+              </div>
+              <input type="text" id="cfg-homepage" placeholder="about:home" style="width:240px;" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Default browser</span>
+                <span class="setting-desc" id="default-browser-status">Checking Windows default browser status...</span>
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-set-default">Set as Default</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Import bookmarks and data</span>
+                <span class="setting-desc">Bring bookmarks, history, or passwords from another browser.</span>
+              </div>
+              <button type="button" class="btn" id="btn-import">Import Data...</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Privacy & Security -->
+        <section class="cat-panel" id="cat-privacy">
+          <div class="panel-header">
+            <h1 class="panel-title">Privacy &amp; Security</h1>
+            <p class="panel-sub">Built-in protections enforced natively at the browser and network level without extensions.</p>
+          </div>
+          <div class="glass-card">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Protection level</span>
+                <span class="setting-desc" id="level-desc">Standard delivers strong ad, tracker, cookie, and threat protection with high website compatibility.</span>
+              </div>
+              <select id="cfg-shield-level">
+                <option value="standard">Standard</option>
+                <option value="strict">Strict</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+            <div id="privacy-toggles-root"></div>
+            <div class="action-bar">
+              <a class="btn btn-primary" href="about:atom-privacy">Open Privacy Dashboard</a>
+              <a class="btn" href="about:logins">Saved Passwords</a>
+              <button class="btn" id="btn-clear-data" type="button">Clear Browsing Data Now</button>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h2 class="section-title">Website Permissions</h2>
+            <p class="section-sub">Check or override permissions for a specific website domain.</p>
+            <div style="display:flex; gap:8px; margin-bottom:12px;">
+              <input type="text" id="perm-host-input" placeholder="Enter domain (e.g. meet.jit.si)" style="flex:1;" />
+              <button type="button" class="btn" id="btn-load-perms">Load Site</button>
+            </div>
+            <div id="perm-rows"></div>
+          </div>
+        </section>
+
+        <!-- 3. VPN -->
+        <section class="cat-panel" id="cat-vpn">
+          <div class="panel-header">
+            <h1 class="panel-title">Integrated VPN</h1>
+            <p class="panel-sub">System-wide encrypted Windows tunnel powered by WireGuard for Windows or Windows VPN profiles.</p>
+          </div>
+          <div class="glass-card">
+            <div class="status-banner">
+              <div>
+                <div style="font-weight:600; font-size:14.5px;" id="vpn-state-title">Checking VPN status...</div>
+                <div class="setting-desc" id="vpn-state-desc">Inspecting local WireGuard and Windows VPN profiles.</div>
+              </div>
+              <span class="badge" id="vpn-state-pill">Checking</span>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">VPN connection</span>
+                <span class="setting-desc">Encrypts traffic across your entire Windows device when connected, with WebRTC leak protection inside ATOM.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-vpn-toggle" /><span class="slider"></span></label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Server configuration</span>
+                <span class="setting-desc">Displays only real server endpoints imported from your WireGuard or Windows VPN profiles.</span>
+              </div>
+              <div class="ctrl-wrap">
+                <select id="cfg-vpn-profile" style="min-width:220px;"></select>
+                <button type="button" class="btn btn-danger" id="btn-remove-vpn" title="Remove selected WireGuard profile">Remove</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Auto-connect on startup</span>
+                <span class="setting-desc">Automatically connects the selected VPN profile when ATOM launches.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-vpn-autoconnect" /><span class="slider"></span></label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Kill-switch</span>
+                <span class="setting-desc">Blocks web traffic inside ATOM if an active VPN tunnel drops unexpectedly.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-vpn-killswitch" /><span class="slider"></span></label>
+            </div>
+
+            <div class="action-bar">
+              <button type="button" class="btn btn-primary" id="btn-import-wg">Import WireGuard (.conf)...</button>
+              <button type="button" class="btn" id="btn-refresh-vpn">Refresh OS Tunnels</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Appearance -->
+        <section class="cat-panel" id="cat-appearance">
+          <div class="panel-header">
+            <h1 class="panel-title">Appearance</h1>
+            <p class="panel-sub">Cosmic Minimalism themes, glass transparency, typography density, and toolbar controls.</p>
+          </div>
+          <div class="glass-card">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Theme</span>
+                <span class="setting-desc">Dark obsidian, clean light frosted glass, or follow Windows system theme.</span>
+              </div>
+              <select id="cfg-theme">
+                <option value="dark">Dark (Obsidian)</option>
+                <option value="light">Light</option>
+                <option value="system">Follow System</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Pure monochromatic mode</span>
+                <span class="setting-desc">Forces pure silver, graphite, and obsidian surfaces with zero color accents.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-mono" /><span class="slider"></span></label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Accent highlight</span>
+                <span class="setting-desc">Subtle highlight used on active pills and controls when monochromatic mode is off.</span>
+              </div>
+              <div class="ctrl-wrap">
+                <div class="swatch-row" id="accent-swatches">
+                  <button type="button" class="swatch" data-accent="monochrome" title="Monochrome Silver" style="background: linear-gradient(135deg, #D7D9DE 50%, #08090C 50%);"></button>
+                  <button type="button" class="swatch" data-accent="slate" title="Slate" style="background: #64748B;"></button>
+                  <button type="button" class="swatch" data-accent="emerald" title="Emerald" style="background: #10B981;"></button>
+                  <button type="button" class="swatch" data-accent="amber" title="Amber" style="background: #F59E0B;"></button>
+                </div>
+                <input type="color" id="cfg-accent-picker" title="Custom Accent" style="width:32px; height:26px; border:1px solid var(--border); background:transparent; border-radius:6px; cursor:pointer;" />
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Interface density</span>
+                <span class="setting-desc">Controls toolbar height and padding across the browser window.</span>
+              </div>
+              <select id="cfg-density">
+                <option value="compact">Compact</option>
+                <option value="balanced">Balanced (Default)</option>
+                <option value="spacious">Spacious</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Glass transparency</span>
+                <span class="setting-desc">Adjusts surface opacity across bars and popovers.</span>
+              </div>
+              <input type="range" id="cfg-transparency" min="50" max="100" value="78" />
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Reduced visual effects</span>
+                <span class="setting-desc">Disables background blur and heavy shadows for lower GPU and battery usage.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-reduced-effects" /><span class="slider"></span></label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Reduced animations</span>
+                <span class="setting-desc">Removes UI transitions and motion effects.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-reduced-motion" /><span class="slider"></span></label>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Bookmarks bar</span>
+                <span class="setting-desc">Shows a compact bookmarks toolbar below the address bar.</span>
+              </div>
+              <select id="cfg-bookmarks-bar">
+                <option value="never">Hidden</option>
+                <option value="newtab">Only on New Tab</option>
+                <option value="always">Always Shown</option>
+              </select>
+            </div>
+
+            <div class="setting-row" style="flex-direction:column; align-items:flex-start; gap:8px;">
+              <div class="setting-info">
+                <span class="setting-name">Toolbar buttons</span>
+                <span class="setting-desc">Choose which buttons appear on the main toolbar.</span>
+              </div>
+              <div class="check-grid" id="toolbar-toggles"></div>
+              <div class="action-bar" style="margin-top:4px;">
+                <button type="button" class="btn" id="btn-customize-toolbar">Rearrange Toolbar...</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Tabs & Layout -->
+        <section class="cat-panel" id="cat-tabs">
+          <div class="panel-header">
+            <h1 class="panel-title">Tabs &amp; Layout</h1>
+            <p class="panel-sub">Horizontal vs vertical sidebar navigation, tab groups, and automatic memory suspension.</p>
+          </div>
+          <div class="glass-card">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Tab layout</span>
+                <span class="setting-desc">Horizontal top strip (default) or collapsible vertical sidebar (<span class="kbd">Ctrl+Shift+V</span>).</span>
+              </div>
+              <select id="cfg-layout">
+                <option value="horizontal">Horizontal Tabs (Default)</option>
+                <option value="vertical">Vertical Tabs Sidebar</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Vertical sidebar width</span>
+                <span class="setting-desc">Adjusts sidebar width in vertical tab mode (180–360 px).</span>
+              </div>
+              <input type="range" id="cfg-sidebar-width" min="180" max="360" step="10" value="240" />
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Compact tabs</span>
+                <span class="setting-desc">Reduces tab height to maximize webpage space.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-compact-tabs" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Tab groups</span>
+                <span class="setting-desc">Allow grouping related tabs together in the tab strip.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-tab-groups" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Auto-suspend inactive tabs</span>
+                <span class="setting-desc">Unloads idle background tabs to reclaim RAM and CPU (skips pinned and audio tabs).</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-suspend-enabled" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Inactivity timeout</span>
+                <span class="setting-desc">How long a background tab remains idle before suspension.</span>
+              </div>
+              <select id="cfg-suspend-mins">
+                <option value="5">5 minutes</option>
+                <option value="15">15 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="60">60 minutes</option>
+              </select>
+            </div>
+            <div class="action-bar">
+              <button class="btn btn-primary" id="btn-suspend-now" type="button">Suspend Background Tabs Now</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Search -->
+        <section class="cat-panel" id="cat-search">
+          <div class="panel-header">
+            <h1 class="panel-title">Search</h1>
+            <p class="panel-sub">Choose your search provider, private-browsing engine, and address-bar suggestion rules.</p>
+          </div>
+          <div class="glass-card">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Default search provider</span>
+                <span class="setting-desc">Used in the address bar and Start Page search field.</span>
+              </div>
+              <select id="cfg-search"></select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Separate search provider in Private Windows</span>
+                <span class="setting-desc">Use a different search engine when browsing privately.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-search-priv-enable" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Private window search provider</span>
+                <span class="setting-desc">Applied whenever Private Browsing is active.</span>
+              </div>
+              <select id="cfg-search-private"></select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Online search suggestions</span>
+                <span class="setting-desc">Off by default. When disabled, address-bar typing is never sent to a search provider before you press Enter.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-search-suggest" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Local history &amp; bookmark suggestions</span>
+                <span class="setting-desc">Suggest matching pages from your local browser history and bookmarks.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-local-suggest" /><span class="slider"></span></label>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h2 class="section-title">Add Custom Search Provider</h2>
+            <p class="section-sub">Use <span class="kbd">%s</span> where the search query should appear in the URL.</p>
+            <form id="custom-search-form" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+              <input type="text" id="cs-name" placeholder="Name (e.g. Kagi or SearXNG)" required="required" style="width:190px;" />
+              <input type="url" id="cs-url" placeholder="https://example.com/search?q=%s" required="required" style="flex:1; min-width:240px;" />
+              <button type="submit" class="btn btn-primary">Add Provider</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 7. Downloads -->
+        <section class="cat-panel" id="cat-downloads">
+          <div class="panel-header">
+            <h1 class="panel-title">Downloads</h1>
+            <p class="panel-sub">Download location, prompts, and file reputation warnings.</p>
+          </div>
+          <div class="glass-card">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Save files to</span>
+                <span class="setting-desc mono" id="dl-folder-path">Default Windows Downloads</span>
+              </div>
+              <button type="button" class="btn" id="btn-choose-dl-dir">Choose Folder...</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Always ask where to save files</span>
+                <span class="setting-desc">Prompts for a folder before starting each download.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-dl-ask" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Check download reputation</span>
+                <span class="setting-desc">Uses Gecko Safe Browsing checks to warn about known malware or deceptive executables.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-dl-reputation" /><span class="slider"></span></label>
+            </div>
+            <div class="action-bar">
+              <a class="btn btn-primary" href="about:atom-downloads">Open Downloads Manager</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Extensions -->
+        <section class="cat-panel" id="cat-extensions">
+          <div class="panel-header">
+            <h1 class="panel-title">Extensions</h1>
+            <p class="panel-sub">Optional signed WebExtensions. ATOM's built-in protections do not require extensions.</p>
+          </div>
+          <div class="glass-card">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Installed extensions</span>
+                <span class="setting-desc" id="ext-summary-text">Checking installed extensions...</span>
+              </div>
+              <a class="btn btn-primary" href="about:atom-extensions">Manage Extensions</a>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Extension signature verification</span>
+                <span class="setting-desc">Requires cryptographic signatures on installed extensions to protect against tampered packages.</span>
+              </div>
+              <span class="badge badge-ok" id="ext-sig-badge">Enforced</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. Advanced -->
+        <section class="cat-panel" id="cat-advanced">
+          <div class="panel-header">
+            <h1 class="panel-title">Advanced</h1>
+            <p class="panel-sub">Custom filter rules, optional features, hardware acceleration, and engine diagnostics.</p>
+          </div>
+          <div class="glass-card">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Automatic filter-list updates</span>
+                <span class="setting-desc">Periodically refreshes EasyList, EasyPrivacy, URLhaus, and Phishing Army when stale (&gt;72 hours).</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-auto-filters" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Optional AI features</span>
+                <span class="setting-desc">Disabled by default. ATOM never sends browsing data to AI services unless explicitly enabled.</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-ai-enabled" /><span class="slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Hardware graphics acceleration</span>
+                <span class="setting-desc">Uses GPU compositing for smoother scrolling and video playback (restart required).</span>
+              </div>
+              <label class="switch"><input type="checkbox" id="cfg-hw-accel" /><span class="slider"></span></label>
+            </div>
+            <div class="action-bar">
+              <a class="btn" href="about:config">about:config</a>
+              <a class="btn" href="about:support">Diagnostics (about:support)</a>
+              <a class="btn" href="about:preferences">Engine Preferences</a>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h2 class="section-title">Custom Filter Rules</h2>
+            <p class="section-sub">One rule per line: <span class="kbd">||ads.example.com^</span> to block, <span class="kbd">@@||trusted.example.com^</span> to allow, or <span class="kbd">##.promo-banner</span> to hide elements.</p>
+            <textarea id="custom-filters-box" rows="6" class="mono" style="width:100%; resize:vertical;" placeholder="! Custom ATOM filter rules"></textarea>
+            <div class="action-bar">
+              <button type="button" class="btn btn-primary" id="btn-save-filters">Save Custom Rules</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. About ATOM -->
+        <section class="cat-panel" id="cat-about">
+          <div class="panel-header">
+            <h1 class="panel-title">About ATOM</h1>
+            <p class="panel-sub">Independent privacy-first desktop browser powered by genuine Mozilla Gecko.</p>
+          </div>
+          <div class="glass-card">
+            <div style="display:flex; align-items:center; gap:16px; margin-bottom:14px;">
+              <svg width="46" height="46" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="256" height="256" rx="56" fill="#08090C" stroke="rgba(255,255,255,0.16)" stroke-width="4"/>
+                <g transform="rotate(-34 128 128)">
+                  <ellipse cx="128" cy="128" rx="86" ry="30" stroke="#D7D9DE" stroke-width="8"/>
+                  <circle cx="208" cy="117" r="7.5" fill="#FFFFFF"/>
+                </g>
+                <circle cx="128" cy="128" r="22" fill="#F5F5F7"/>
+              </svg>
+              <div>
+                <div style="font-size:17px; font-weight:600;">ATOM Browser</div>
+                <div class="setting-desc mono" id="engine-info">Loading runtime information...</div>
+              </div>
+            </div>
+            <div class="action-bar">
+              <a class="btn" href="about:license">Licensing Information (MPL 2.0)</a>
+              <a class="btn" href="about:credits">Gecko &amp; Open-Source Contributors</a>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h2 class="section-title">Background Network Services</h2>
+            <p class="section-sub">Telemetry, studies, sponsored suggestions, captive-portal probes, and Pocket are disabled. Only security and user-requested services remain:</p>
+            <table class="info-table">
+              <thead>
+                <tr>
+                  <th>Service</th>
+                  <th>Purpose</th>
+                  <th>Control</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Safe Browsing Lists</td>
+                  <td>Downloads local phishing, malware, and download-reputation hash prefixes from Google Safe Browsing endpoints.</td>
+                  <td>Privacy &amp; Security</td>
+                </tr>
+                <tr>
+                  <td>Filter List Updates</td>
+                  <td>Fetches EasyList, EasyPrivacy, Peter Lowe, URLhaus, and Phishing Army rules when updated manually or when stale (&gt;72h).</td>
+                  <td>Privacy Dashboard / Advanced</td>
+                </tr>
+                <tr>
+                  <td>Certificate Validation</td>
+                  <td>Verifies HTTPS certificate revocation (OCSP / CRLite) when visiting encrypted websites.</td>
+                  <td>Core Gecko Security</td>
+                </tr>
+                <tr>
+                  <td>Explicit User Features</td>
+                  <td>Online search suggestions (off by default), extension updates, or VPN tunnels when explicitly enabled.</td>
+                  <td>Search / Extensions / VPN</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="chrome://browser/content/atom/atom-shared.js"></script>
+  <script src="chrome://browser/content/atom/settings.js"></script>
+</body>
+</html>

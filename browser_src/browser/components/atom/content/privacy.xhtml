@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src chrome:; style-src chrome: 'unsafe-inline'; img-src chrome: data:; font-src chrome:; object-src 'none';" />
+  <meta name="color-scheme" content="dark light" />
+  <title>ATOM Privacy Dashboard</title>
+  <link rel="icon" type="image/png" href="chrome://branding/content/icon32.png" />
+  <link rel="stylesheet" href="chrome://browser/content/atom/atom-ui.css" />
+  <style>
+    .dash-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .dash-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--glass-hover);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric-card {
+      appearance: none;
+      text-align: left;
+      width: 100%;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text);
+      transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+    }
+
+    .metric-card:hover {
+      background: var(--glass-strong);
+      border-color: var(--border-strong);
+    }
+
+    .metric-card.selected {
+      border-color: var(--accent);
+      background: var(--glass-strong);
+    }
+
+    .metric-val {
+      font-size: 26px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .explain-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 12px 18px;
+    }
+
+    .explain-bar.open {
+      display: flex;
+    }
+
+    .breakdown-bar {
+      display: flex;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--glass-hover);
+      margin-top: 10px;
+      gap: 2px;
+    }
+
+    .timeline-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 92px;
+      padding-top: 10px;
+    }
+
+    .t-col {
+      flex: 1;
+      min-width: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .t-bar {
+      width: 100%;
+      max-width: 22px;
+      background: var(--silver);
+      border-radius: 4px 4px 2px 2px;
+      opacity: 0.85;
+      min-height: 3px;
+    }
+
+    .t-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 840px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .allowlist-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--glass-hover);
+      font-size: 12px;
+    }
+
+    .tag button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0;
+    }
+
+    .feed-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .feed-table th,
+    .feed-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .feed-table th {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .feed-table tr:last-child td {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="about:home">
+        <svg width="24" height="24" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g transform="rotate(-34 128 128)">
+            <ellipse cx="128" cy="128" rx="90" ry="32" stroke="currentColor" stroke-width="10"/>
+            <circle cx="212" cy="117" r="9" fill="currentColor"/>
+          </g>
+          <circle cx="128" cy="128" r="24" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">ATOM</span>
+      </a>
+      <nav class="nav-pills" aria-label="ATOM Pages">
+        <a class="nav-pill" href="about:home">Start</a>
+        <a class="nav-pill active" href="about:atom-privacy">Privacy</a>
+        <a class="nav-pill" href="about:atom-settings">Settings</a>
+        <a class="nav-pill" href="about:atom-extensions">Extensions</a>
+        <a class="nav-pill" href="about:atom-downloads">Downloads</a>
+      </nav>
+    </header>
+
+    <div class="glass-card dash-banner">
+      <div>
+        <h1 class="section-title" style="font-size:21px;">Privacy Dashboard</h1>
+        <p class="section-sub" style="margin-bottom:0;" id="overall-desc">Real protection counts recorded locally from ATOM's native Gecko shield, cookie engine, and popup blocker. Private browsing activity is never saved.</p>
+      </div>
+      <div class="dash-controls">
+        <div class="seg-group" id="range-group" role="tablist" aria-label="Time range">
+          <button type="button" class="seg-btn active" data-range="today">Today</button>
+          <button type="button" class="seg-btn" data-range="7d">7 Days</button>
+          <button type="button" class="seg-btn" data-range="30d">30 Days</button>
+          <button type="button" class="seg-btn" data-range="all">All Time</button>
+        </div>
+        <span class="badge" id="overall-badge"><span class="status-dot on"></span><span>Protection Active</span></span>
+        <label class="switch" title="Master ATOM Shield">
+          <input type="checkbox" id="toggle-master-shield" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <section class="grid-metrics" id="metrics-grid">
+      <button type="button" class="glass-card metric-card" data-cat="ad">
+        <span class="metric-label">Ads blocked</span>
+        <span class="metric-val" id="m-ads">0</span>
+      </button>
+      <button type="button" class="glass-card metric-card" data-cat="tracker">
+        <span class="metric-label">Trackers blocked</span>
+        <span class="metric-val" id="m-trackers">0</span>
+      </button>
+      <button type="button" class="glass-card metric-card" data-cat="cookie">
+        <span class="metric-label">Cookies blocked</span>
+        <span class="metric-val" id="m-cookies">0</span>
+      </button>
+      <button type="button" class="glass-card metric-card" data-cat="third_party_cookie">
+        <span class="metric-label">3rd-party cookies isolated</span>
+        <span class="metric-val" id="m-3pcookies">0</span>
+      </button>
+      <button type="button" class="glass-card metric-card" data-cat="consent">
+        <span class="metric-label">Consent banners rejected</span>
+        <span class="metric-val" id="m-consent">0</span>
+      </button>
+      <button type="button" class="glass-card metric-card" data-cat="popup">
+        <span class="metric-label">Pop-ups prevented</span>
+        <span class="metric-val" id="m-popups">0</span>
+      </button>
+      <button type="button" class="glass-card metric-card" data-cat="malware">
+        <span class="metric-label">Malicious requests</span>
+        <span class="metric-val" id="m-malware">0</span>
+      </button>
+    </section>
+
+    <div class="glass-card explain-bar" id="explain-bar">
+      <div>
+        <strong id="explain-title">Category Details</strong>
+        <div class="section-sub" style="margin:2px 0 0;" id="explain-text"></div>
+      </div>
+      <button type="button" class="btn" id="btn-clear-cat">Show All</button>
+    </div>
+
+    <section class="two-col">
+      <div class="glass-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <h2 class="section-title">Activity Graph</h2>
+            <p class="section-sub" style="margin-bottom:0;" id="graph-sub">Daily protection events (last 14 days).</p>
+          </div>
+          <span class="badge mono" id="timeline-summary">0 events</span>
+        </div>
+        <div class="timeline-bars" id="timeline-bars"></div>
+        <div class="breakdown-bar" id="breakdown-bar" title="Category proportion"></div>
+      </div>
+
+      <div class="glass-card">
+        <h2 class="section-title">Website Exceptions</h2>
+        <p class="section-sub">Allowlist trusted websites to pause ATOM Shield for those domains.</p>
+        <form id="allowlist-form" style="display:flex; gap:8px;">
+          <input type="text" id="allowlist-input" placeholder="e.g. example.com" style="flex:1;" />
+          <button class="btn btn-primary" type="submit">Pause Site</button>
+        </form>
+        <div class="allowlist-tags" id="allowlist-tags"></div>
+      </div>
+    </section>
+
+    <section class="glass-card" style="margin-bottom:18px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+        <div>
+          <h2 class="section-title">Filter Engine &amp; Lists</h2>
+          <p class="section-sub" style="margin-bottom:0;" id="filter-meta-text">Loading rule counts...</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" id="btn-update-filters" type="button">Update Filter Lists</button>
+          <a class="btn" href="about:atom-settings#privacy">Privacy Settings</a>
+          <button class="btn btn-danger" id="btn-reset-stats" type="button">Reset Statistics</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;" id="filter-badges">
+        <span class="badge" id="badge-level">Level: Standard</span>
+        <span class="badge" id="badge-https">HTTPS-Only: Active</span>
+        <span class="badge" id="badge-tcp">Cookie Isolation: Active</span>
+        <span class="badge" id="badge-consent">Consent Rejection: Active</span>
+        <span class="badge" id="badge-params">0 URL Params Stripped</span>
+        <span class="badge" id="badge-updated">Updated: —</span>
+      </div>
+    </section>
+
+    <section class="glass-card" style="margin-bottom:18px;">
+      <h2 class="section-title">Per-Website Protection</h2>
+      <p class="section-sub">Websites with the most blocked ads, trackers, cookies, or pop-ups.</p>
+      <div style="overflow-x:auto;">
+        <table class="feed-table">
+          <thead>
+            <tr>
+              <th>Website</th>
+              <th>Total</th>
+              <th>Breakdown</th>
+              <th>Control</th>
+            </tr>
+          </thead>
+          <tbody id="site-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="glass-card" id="activity">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:10px;">
+        <div>
+          <h2 class="section-title">Blocked Activity Inspector</h2>
+          <p class="section-sub" style="margin-bottom:0;">Sanitized local log of recent blocked requests and consent rejections. URL query parameters and tokens are never recorded.</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <input type="search" id="inspector-search" placeholder="Filter by domain or site..." style="width:200px;" />
+          <label style="display:inline-flex; align-items:center; gap:7px; font-size:12.5px; color:var(--text-muted); cursor:pointer;">
+            <span>Record activity history</span>
+            <label class="switch"><input type="checkbox" id="toggle-record-history" /><span class="slider"></span></label>
+          </label>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="feed-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Blocked Domain</th>
+              <th>Category &amp; Reason</th>
+              <th>Rule / Source</th>
+              <th>On Website</th>
+            </tr>
+          </thead>
+          <tbody id="blocked-feed"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script src="chrome://browser/content/atom/atom-shared.js"></script>
+  <script src="chrome://browser/content/atom/privacy.js"></script>
+</body>
+</html>

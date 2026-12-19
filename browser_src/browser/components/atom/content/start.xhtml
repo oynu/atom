@@ -1,0 +1,466 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src chrome:; style-src chrome: 'unsafe-inline'; img-src chrome: data:; font-src chrome:; object-src 'none';" />
+  <meta name="color-scheme" content="dark light" />
+  <title>New Tab</title>
+  <link rel="icon" type="image/png" href="chrome://branding/content/icon32.png" />
+  <link rel="stylesheet" href="chrome://browser/content/atom/atom-ui.css" />
+  <style>
+    html, body {
+      overflow-x: hidden;
+      background-color: var(--bg);
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: -24px;
+      z-index: 0;
+      pointer-events: none;
+      background-color: var(--bg);
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      transition: opacity 200ms var(--ease);
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(62% 58% at 50% 48%, rgba(8, 9, 12, 0.25) 0%, rgba(8, 9, 12, 0.64) 100%);
+    }
+
+    :root[data-theme="light"] .bg-vignette {
+      background: radial-gradient(62% 58% at 50% 48%, rgba(243, 244, 247, 0.48) 0%, rgba(243, 244, 247, 0.84) 100%);
+    }
+
+    .start-stage {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 48px 24px 72px;
+    }
+
+    .start-core {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      margin-top: -28px;
+    }
+
+    .atom-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      user-select: none;
+    }
+
+    .atom-emblem {
+      width: 72px;
+      height: 72px;
+      filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.16));
+    }
+
+    :root[data-theme="light"] .atom-emblem {
+      filter: drop-shadow(0 4px 14px rgba(20, 21, 24, 0.14));
+    }
+
+    .atom-wordmark {
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: 0.58em;
+      padding-left: 0.58em;
+      color: var(--text);
+    }
+
+    .search-pill {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 48px;
+      padding: 0 20px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 74%, transparent);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(24px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+
+    :root[data-theme="light"] .search-pill {
+      background: rgba(255, 255, 255, 0.86);
+      border-color: rgba(20, 21, 24, 0.12);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .search-pill:focus-within {
+      background: var(--glass-strong);
+      border-color: var(--border-strong);
+    }
+
+    .search-icon {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1;
+      border: none !important;
+      background: transparent !important;
+      padding: 0 !important;
+      font-size: 14.5px !important;
+      font-weight: 400;
+      color: var(--text);
+      outline: none !important;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .shortcuts-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 6px;
+    }
+
+    .shortcut-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      width: 82px;
+      padding: 8px 4px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--text);
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      transition: background-color 140ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .shortcut-item:hover {
+      background: var(--glass-hover);
+      transform: translateY(-1px);
+    }
+
+    .shortcut-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--surface-elevated) 78%, transparent);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: var(--silver);
+    }
+
+    .shortcut-label {
+      font-size: 12px;
+      font-weight: 450;
+      color: var(--text-muted);
+      max-width: 78px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .shortcut-item:hover .shortcut-label {
+      color: var(--text);
+    }
+
+    .shortcut-actions {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      display: none;
+      gap: 2px;
+    }
+
+    .shortcut-item:hover .shortcut-actions,
+    .shortcut-item:focus-within .shortcut-actions {
+      display: flex;
+    }
+
+    .sc-mini-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .sc-mini-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .corner-left {
+      position: fixed;
+      left: 22px;
+      bottom: 18px;
+      z-index: 3;
+    }
+
+    .corner-right {
+      position: fixed;
+      right: 22px;
+      bottom: 18px;
+      z-index: 3;
+    }
+
+    .discreet-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 65%, transparent);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 450;
+      cursor: pointer;
+      transition: color 140ms var(--ease), border-color 140ms var(--ease), background-color 140ms var(--ease);
+    }
+
+    .discreet-pill:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--glass);
+    }
+
+    .bg-gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0 14px;
+    }
+
+    .bg-choice {
+      appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--glass-hover);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .bg-choice.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--glass-active);
+    }
+
+    .bg-swatch {
+      width: 100%;
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    :root[data-reduced-effects="true"] .search-pill,
+    :root[data-reduced-effects="true"] .shortcut-icon-box,
+    :root[data-reduced-effects="true"] .discreet-pill {
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer" id="bg-layer"></div>
+  <div class="bg-vignette" id="bg-vignette"></div>
+
+  <main class="start-stage">
+    <div class="start-core">
+      <div class="atom-hero" id="hero-block">
+        <svg class="atom-emblem" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ATOM">
+          <defs>
+            <radialGradient id="startNuc" cx="38%" cy="34%" r="68%">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="52%" stop-color="#D7D9DE"/>
+              <stop offset="100%" stop-color="#6E727C"/>
+            </radialGradient>
+            <linearGradient id="startOrb" x1="15%" y1="80%" x2="88%" y2="18%">
+              <stop offset="0%" stop-color="currentColor" stop-opacity="0.32"/>
+              <stop offset="65%" stop-color="currentColor" stop-opacity="0.86"/>
+              <stop offset="100%" stop-color="currentColor" stop-opacity="1"/>
+            </linearGradient>
+          </defs>
+          <g transform="rotate(-34 128 128)">
+            <ellipse cx="128" cy="128" rx="92" ry="33" stroke="url(#startOrb)" stroke-width="4.5"/>
+            <circle cx="214" cy="116" r="6.5" fill="currentColor"/>
+          </g>
+          <circle cx="128" cy="128" r="22" fill="url(#startNuc)"/>
+        </svg>
+        <div class="atom-wordmark">ATOM</div>
+      </div>
+
+      <form class="search-pill" id="search-form" role="search">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7.5"/>
+          <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+        </svg>
+        <input class="search-input" id="search-input" type="search" placeholder="Search anything" aria-label="Search the web or enter address" autocomplete="off" autofocus="autofocus" />
+      </form>
+
+      <nav class="shortcuts-row" id="shortcuts-grid" aria-label="Quick shortcuts"></nav>
+    </div>
+  </main>
+
+  <div class="corner-left">
+    <button type="button" class="discreet-pill" id="shield-pill">
+      <span class="status-dot on" id="shield-dot"></span>
+      <span id="shield-status-text">Shield active</span>
+    </button>
+  </div>
+
+  <div class="corner-right">
+    <button type="button" class="discreet-pill" id="btn-customize" aria-label="Customize start page">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="4" y1="7" x2="20" y2="7"/>
+        <circle cx="9" cy="7" r="2" fill="var(--bg)"/>
+        <line x1="4" y1="17" x2="20" y2="17"/>
+        <circle cx="15" cy="17" r="2" fill="var(--bg)"/>
+      </svg>
+      <span>Customize</span>
+    </button>
+  </div>
+
+  <dialog class="glass-dialog" id="add-shortcut-dialog" aria-labelledby="dlg-sc-title">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="dlg-sc-title">Add shortcut</h2>
+      <button type="button" class="sc-mini-btn" id="btn-close-sc-dlg" aria-label="Close">×</button>
+    </div>
+    <form id="add-shortcut-form" style="display:flex; flex-direction:column; gap:12px;">
+      <label style="display:flex; flex-direction:column; gap:5px; font-size:12.5px; color:var(--text-muted);">
+        Name
+        <input type="text" id="sc-title" placeholder="e.g. Wikipedia" required="required" />
+      </label>
+      <label style="display:flex; flex-direction:column; gap:5px; font-size:12.5px; color:var(--text-muted);">
+        URL
+        <input type="url" id="sc-url" placeholder="https://www.wikipedia.org" required="required" />
+      </label>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+        <button type="button" class="btn" id="btn-cancel-add">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="glass-dialog" id="customize-dialog" aria-labelledby="dlg-cust-title">
+    <div class="dialog-head">
+      <h2 class="dialog-title" id="dlg-cust-title">Customize Start Page</h2>
+      <button type="button" class="sc-mini-btn" id="btn-close-cust-dlg" aria-label="Close">×</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div style="font-size:12.5px; color:var(--text-muted);">Cosmic Background</div>
+      <div class="bg-gallery" id="bg-gallery">
+        <button type="button" class="bg-choice" data-bg="nebula-obsidian">
+          <span class="bg-swatch" style="background-image:url('chrome://browser/content/atom/wallpapers/nebula-obsidian.webp');"></span>
+          <span>Nebula</span>
+        </button>
+        <button type="button" class="bg-choice" data-bg="cosmic-dust">
+          <span class="bg-swatch" style="background-image:url('chrome://browser/content/atom/wallpapers/cosmic-dust.webp');"></span>
+          <span>Cosmic Dust</span>
+        </button>
+        <button type="button" class="bg-choice" data-bg="galactic-halo">
+          <span class="bg-swatch" style="background-image:url('chrome://browser/content/atom/wallpapers/galactic-halo.webp');"></span>
+          <span>Galactic Halo</span>
+        </button>
+        <button type="button" class="bg-choice" data-bg="none">
+          <span class="bg-swatch" style="background:#08090C;"></span>
+          <span>None</span>
+        </button>
+        <button type="button" class="bg-choice" data-bg="custom" id="btn-custom-bg-pick">
+          <span class="bg-swatch" style="background:linear-gradient(135deg,#1C1D21,#08090C);"></span>
+          <span>Upload...</span>
+        </button>
+      </div>
+      <input type="file" id="bg-file-input" accept="image/png,image/jpeg,image/webp" class="hidden" />
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">Brightness</span>
+        </div>
+        <input type="range" id="cust-brightness" min="30" max="130" value="100" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">Blur</span>
+        </div>
+        <input type="range" id="cust-blur" min="0" max="20" value="0" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-info"><span class="setting-name">Show ATOM logo</span></div>
+        <label class="switch"><input type="checkbox" id="cust-logo" /><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info"><span class="setting-name">Show search bar</span></div>
+        <label class="switch"><input type="checkbox" id="cust-search" /><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info"><span class="setting-name">Show shortcuts</span></div>
+        <label class="switch"><input type="checkbox" id="cust-shortcuts" /><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <span class="setting-name">Minimal mode</span>
+          <span class="setting-desc">No background or extra elements</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="cust-minimal" /><span class="slider"></span></label>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="chrome://browser/content/atom/start.js"></script>
+</body>
+</html>
